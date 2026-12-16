@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db import transaction
-from .models import Product, Order, OrderItem
+from .models import Product, Order, OrderItem, Category
 
 
 def product_list(request):
@@ -190,3 +190,72 @@ def order_success(request, order_id):
     """Страница успешного заказа."""
     order = get_object_or_404(Order, pk=order_id)
     return render(request, 'shop/order_success.html', {'order': order})
+# ========== ВЫГРУЗКА ОТЧЁТА XLSX ДЛЯ АДМИНА ==========
+import openpyxl
+from django.http import HttpResponse
+from django.contrib.admin.views.decorators import staff_member_required
+
+EXPORTABLE = {
+    'products': {
+        'model': Product,
+        'title': 'Товары',
+        'fields': ['name', 'type', 'volume', 'price', 'stock', 'roast', 'created_at'],
+    },
+    'orders': {
+        'model': Order,
+        'title': 'Заказы',
+        'fields': ['id', 'customer_name', 'address', 'phone', 'total', 'status', 'created_at'],
+    },
+    'order_items': {
+        'model': OrderItem,
+        'title': 'Позиции заказов',
+        'fields': ['order_id', 'product__name', 'quantity', 'unit_price', 'created_at'],
+    },
+    'categories': {
+        'model': Category,
+        'title': 'Категории',
+        'fields': ['id', 'name', 'created_at'],
+    },
+}
+
+
+@staff_member_required
+def export_report(request):
+    """Админ выбирает таблицы и поля, получает xlsx."""
+    if request.method == 'POST':
+        selected_tables = request.POST.getlist('tables')
+        if not selected_tables:
+            messages.error(request, 'Выберите хотя бы одну таблицу.')
+            return redirect('export_report')
+
+        wb = openpyxl.Workbook()
+        wb.remove(wb.active)
+
+        for tkey in selected_tables:
+            info = EXPORTABLE.get(tkey)
+            if not info:
+                continue
+            fields = request.POST.getlist(f'fields_{tkey}')
+            if not fields:
+                fields = info['fields']
+
+            ws = wb.create_sheet(title=info['title'][:31])
+            ws.append(fields)
+
+            for obj in info['model'].objects.all():
+                row = []
+                for f in fields:
+                    val = obj
+                    for part in f.split('__'):
+                        val = getattr(val, part, '')
+                    row.append(str(val))
+                ws.append(row)
+
+        response = HttpResponse(
+            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        )
+        response['Content-Disposition'] = 'attachment; filename="coffee_report.xlsx"'
+        wb.save(response)
+        return response
+
+    return render(request, 'shop/export.html', {'exportable': EXPORTABLE})

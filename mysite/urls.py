@@ -12,4 +12,5 @@ urlpatterns = [
     path('cart/change/<int:product_id>/<str:delta>/', views.cart_change, name='cart_change'),
     path('checkout/', views.checkout, name='checkout'),
     path('order/<int:order_id>/success/', views.order_success, name='order_success'),
+    path('export/', views.export_report, name='export_report'),
 ]
