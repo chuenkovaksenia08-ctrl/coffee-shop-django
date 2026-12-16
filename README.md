@@ -1,4 +1,4 @@
-@"
+
 # CoffeeShop — Django + PostgreSQL + Docker
 
 Веб-приложение интернет-магазина кофе.
