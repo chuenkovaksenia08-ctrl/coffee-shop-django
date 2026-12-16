@@ -47,13 +47,4 @@ openpyxl
 
 text
 
-5. Внизу в поле **Commit changes** напиши `docs: fix README` и нажми зелёную кнопку **Commit changes**.
 
-## Если хочешь сделать через VS Code и терминал
-
-Открой в VS Code файл `README.md` в корне `coffee-shop\coffee-shop`, замени содержимое на текст выше (без PowerShell-обёрток), сохрани `Ctrl+S`, затем в терминале:
-
-```powershell
-git add README.md
-git commit -m "docs: fix README"
-git push
