@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Корзина — CoffeeShop</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: #faf7f2; color: #3e2c1f; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 { margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f5efe8; }
+        .total { font-size: 22px; font-weight: bold; margin: 20px 0; }
+        .btn { display: inline-block; padding: 10px 20px; background: #5d3a1a; color: #fff; text-decoration: none; border-radius: 24px; font-weight: bold; border: none; cursor: pointer; text-align: center; }
+        .btn-danger { background: #b94a48; padding: 6px 12px; font-size: 14px; }
+        .btn-success { background: #2e7d32; }
+        .btn-qty { padding: 4px 12px; font-size: 16px; }
+        .empty { padding: 40px; background: #fff; border-radius: 24px; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .empty h2 { margin-bottom: 12px; }
+        .empty a { color: #a7582c; font-weight: bold; text-decoration: none; }
+        .msg { padding: 12px; background: #e8f5e9; color: #2e7d32; border-radius: 12px; margin-bottom: 16px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🛒 Корзина</h1>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="msg">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    {% if items %}
+    <table>
+        <tr><th>Товар</th><th>Кол-во</th><th>Цена</th><th>Сумма</th><th></th></tr>
+        {% for item in items %}
+        <tr>
+            <td>{{ item.product.name }}</td>
+            <td>
+                <a class="btn btn-qty" href="/cart/change/{{ item.product.id }}/-1/">−</a>
+                <span style="font-weight:bold; margin: 0 10px;">{{ item.qty }}</span>
+                <a class="btn btn-qty" href="/cart/change/{{ item.product.id }}/1/">+</a>
+            </td>
+            <td>{{ item.product.price }} ₽</td>
+            <td>{{ item.subtotal }} ₽</td>
+            <td><a class="btn btn-danger" href="/cart/remove/{{ item.product.id }}/">Удалить</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    <div class="total">Итого: {{ total }} ₽</div>
+    <a class="btn btn-success" href="/checkout/">Оформить заказ</a>
+    <a class="btn" href="/" style="background:#ad8b66; margin-left:10px;">Продолжить покупки</a>
+    {% else %}
+    <div class="empty">
+        <h2>Корзина пуста</h2>
+        <p>Добавьте товары из каталога.</p>
+        <p style="margin-top:16px;"><a href="/">← Перейти в каталог</a></p>
+    </div>
+    {% endif %}
+</div>
+</body>
+</html>

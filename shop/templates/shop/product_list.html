@@ -1,0 +1,99 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CoffeeShop — каталог</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: #faf7f2; color: #3e2c1f; padding: 20px; }
+        .container { max-width: 1300px; margin: 0 auto; }
+        header { background: #5d3a1a; color: #fff; padding: 18px 24px; border-radius: 24px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 10px; }
+        .logo { font-size: 24px; font-weight: bold; }
+        nav { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+        nav a { color: #e6b17e; text-decoration: none; font-weight: 600; }
+        .layout { display: flex; gap: 24px; flex-wrap: wrap; }
+        .filters { flex: 1; min-width: 230px; background: #fff; padding: 18px; border-radius: 24px; height: fit-content; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .filters h3 { font-size: 17px; margin: 14px 0 8px; border-left: 4px solid #d48f3b; padding-left: 10px; }
+        .filters select, .filters input { width: 100%; padding: 9px; border-radius: 24px; border: 1px solid #ddd; background: #fff9f0; margin-bottom: 6px; }
+        .filters button { width: 100%; padding: 10px; border: none; border-radius: 24px; background: #5d3a1a; color: #fff; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .grid { flex: 3; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+        .card { background: #fff; border-radius: 24px; padding: 16px; box-shadow: 0 5px 12px rgba(0,0,0,0.05); display: flex; flex-direction: column; }
+        .card h2 { font-size: 18px; margin: 8px 0 4px; }
+        .type { color: #b97f44; font-size: 13px; }
+        .details { font-size: 13px; color: #5c4b38; margin: 6px 0; }
+        .price { font-size: 22px; font-weight: bold; color: #a7582c; margin: 8px 0; }
+        .order-btn { background: #5d3a1a; color: #fff; text-decoration: none; text-align: center; padding: 9px; border-radius: 24px; font-weight: bold; margin-top: auto; display: block; }
+        .empty { grid-column: 1 / -1; padding: 30px; text-align: center; color: #888; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="logo">☕ CoffeeShop</div>
+        <nav>
+            <a href="/">Каталог</a>
+            <a href="/cart/">Корзина ({{ cart_count }})</a>
+            <a href="/admin/">Админка</a>
+            {% if user.is_authenticated %}
+                <form method="post" action="/accounts/logout/" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" style="background:none; border:none; color:#e6b17e; font-weight:600; cursor:pointer; font-size:16px; font-family:inherit;">Выйти</button>
+                </form>
+            {% else %}
+                <a href="/accounts/login/">Войти</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <div class="layout">
+        <form class="filters" method="get">
+            <h3>Тип кофе</h3>
+            <select name="type">
+                <option value="">Все</option>
+                <option value="зерновой" {% if filters.type == 'зерновой' %}selected{% endif %}>Зерновой</option>
+                <option value="молотый" {% if filters.type == 'молотый' %}selected{% endif %}>Молотый</option>
+                <option value="растворимый" {% if filters.type == 'растворимый' %}selected{% endif %}>Растворимый</option>
+                <option value="капсулы" {% if filters.type == 'капсулы' %}selected{% endif %}>Капсулы</option>
+            </select>
+
+            <h3>Объём (г)</h3>
+            <input type="number" name="volume" value="{{ filters.volume }}" placeholder="Любой" min="0">
+
+            <h3>Макс. цена</h3>
+            <input type="number" name="max_price" value="{{ filters.max_price }}" placeholder="Любая" min="0">
+
+            <h3>Обжарка</h3>
+            <select name="roast">
+                <option value="">Любая</option>
+                <option value="светлая" {% if filters.roast == 'светлая' %}selected{% endif %}>Светлая</option>
+                <option value="средняя" {% if filters.roast == 'средняя' %}selected{% endif %}>Средняя</option>
+                <option value="темная" {% if filters.roast == 'темная' %}selected{% endif %}>Темная</option>
+            </select>
+
+            <button type="submit">Применить</button>
+        </form>
+
+        <div class="grid">
+            {% for product in products %}
+            <div class="card">
+                <div style="font-size: 42px; text-align: center;">☕</div>
+                <h2>{{ product.name }}</h2>
+                <div class="type">{{ product.type }} / {{ product.roast }} обжарка</div>
+                <div class="details">📦 Объём: {{ product.volume }} г</div>
+                <div class="details">📦 В наличии: {{ product.stock }} шт</div>
+                <div class="price">{{ product.price }} ₽</div>
+                {% if product.stock > 0 %}
+                    <a class="order-btn" href="/cart/add/{{ product.id }}/">В корзину</a>
+                {% else %}
+                    <span class="order-btn" style="background:#999;">Нет в наличии</span>
+                {% endif %}
+            </div>
+            {% empty %}
+                <div class="empty">Товары не найдены. Измените фильтры.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+</body>
+</html>

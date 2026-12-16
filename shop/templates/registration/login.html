@@ -1,0 +1,28 @@
+@"
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход — CoffeeShop</title>
+    <style>
+        body { background: #faf7f2; font-family: 'Segoe UI', sans-serif; color: #3e2c1f; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .box { background: #fff; padding: 30px; border-radius: 24px; width: 90%; max-width: 380px; }
+        input { width: 100%; padding: 10px; margin: 8px 0; border-radius: 24px; border: 1px solid #ddd; box-sizing: border-box; }
+        button { width: 100%; padding: 11px; border: none; border-radius: 24px; background: #5d3a1a; color: #fff; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        a { color: #a7582c; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <h2>Вход</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Войти</button>
+    </form>
+    {% if form.errors %}<p style="color:#c7254e;">Неверный логин или пароль.</p>{% endif %}
+    <p style="margin-top:12px;"><a href="/">← На главную</a></p>
+</div>
+</body>
+</html>
+"@ | Out-File -FilePath "shop\templates\registration\login.html" -Encoding utf8

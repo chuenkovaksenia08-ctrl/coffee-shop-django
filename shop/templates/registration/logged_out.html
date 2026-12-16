@@ -1,0 +1,20 @@
+@"
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Выход — CoffeeShop</title>
+    <style>
+        body { background: #faf7f2; font-family: 'Segoe UI', sans-serif; color: #3e2c1f; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .box { background: #fff; padding: 30px; border-radius: 24px; text-align: center; }
+        a { color: #a7582c; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <h2>Вы вышли из аккаунта</h2>
+    <p><a href="/">На главную</a></p>
+</div>
+</body>
+</html>
+"@ | Out-File -FilePath "shop\templates\registration\logged_out.html" -Encoding utf8
