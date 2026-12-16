@@ -1,5 +1,3 @@
-
-
 ```markdown
 # CoffeeShop — Django + PostgreSQL + Docker
 
